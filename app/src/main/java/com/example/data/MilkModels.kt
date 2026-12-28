@@ -136,8 +136,14 @@ data class AppReleaseInfo(
         return trimmed.startsWith("https://", ignoreCase = true) && trimmed.length > 8
     }
 
-    fun isNewerThan(currentVersionCode: Long): Boolean =
-        latestVersionCode > currentVersionCode && isSafeDownloadUrl()
+    fun isNewerThan(currentVersionName: String, currentVersionCode: Long): Boolean {
+        if (!isSafeDownloadUrl()) return false
+        return if (latestVersionName.isNotBlank()) {
+            GitHubUpdateChecker.isVersionNewer(latestVersionName, currentVersionName)
+        } else {
+            latestVersionCode > currentVersionCode
+        }
+    }
 }
 
 data class CalendarDate(

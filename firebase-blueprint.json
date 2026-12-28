@@ -145,34 +145,6 @@
         }
       },
       "required": ["dateKey", "amount", "mode", "createdAt", "updatedAt"]
-    },
-    "AppReleaseInfo": {
-      "title": "AppReleaseInfo",
-      "description": "Read-only app release metadata updated from the Firebase Console to notify installed phones of new APK versions.",
-      "type": "object",
-      "properties": {
-        "latestVersionCode": {
-          "type": "number",
-          "description": "Monotonically increasing Android versionCode of the latest published APK."
-        },
-        "latestVersionName": {
-          "type": "string",
-          "description": "Human-readable version label such as 1.1 or 2.0."
-        },
-        "downloadUrl": {
-          "type": "string",
-          "description": "HTTPS link to download the latest APK (e.g. GitHub Release or Google Drive)."
-        },
-        "releaseNotes": {
-          "type": "string",
-          "description": "Optional summary of what changed in the new version."
-        },
-        "forceUpdate": {
-          "type": "boolean",
-          "description": "When true, hides the Later button on the update prompt."
-        }
-      },
-      "required": ["latestVersionCode", "latestVersionName", "downloadUrl"]
     }
   },
   "firestore": {
@@ -187,10 +159,6 @@
     "/users/{userId}/payments/{paymentId}": {
       "schema": { "$ref": "#/entities/PaymentRecord" },
       "description": "Per-user received payment records from the dairy."
-    },
-    "/app_config/{configId}": {
-      "schema": { "$ref": "#/entities/AppReleaseInfo" },
-      "description": "Global read-only release metadata document (/app_config/release) for in-app update prompts."
     }
   }
 }

@@ -1,0 +1,97 @@
+name: Build & Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "New version number (e.g. 1.1 or 1.2.0)"
+        required: true
+        type: string
+      notes:
+        description: "What changed in this update?"
+        required: false
+        type: string
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve version info
+        id: version
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            RAW="$INPUT_VERSION"
+          else
+            RAW="$REF_NAME"
+          fi
+          CLEAN="${RAW#v}"
+          CLEAN="${CLEAN#V}"
+          if ! echo "$CLEAN" | grep -Eq '^[0-9]+(\.[0-9]+){0,2}$'; then
+            echo "Invalid version format: '$RAW'. Use e.g. 1.1 or v1.2.0"
+            exit 1
+          fi
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CLEAN"
+          MAJOR="${MAJOR:-0}"
+          MINOR="${MINOR:-0}"
+          PATCH="${PATCH:-0}"
+          CODE=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))
+          echo "name=$CLEAN" >> "$GITHUB_OUTPUT"
+          echo "tag=v$CLEAN" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Building version $CLEAN (tag v$CLEAN, versionCode $CODE)"
+
+      - name: Restore signing keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              tr -d ' \n\r' < debug.keystore.base64 | base64 -d > debug.keystore
+              echo "Restored debug.keystore from debug.keystore.base64"
+            else
+              echo "ERROR: debug.keystore.base64 not found in repository."
+              exit 1
+            fi
+          fi
+
+      - name: Build APK
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug \
+            -PappVersionName="$VERSION_NAME" \
+            -PappVersionCode="$VERSION_CODE" \
+            --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "MilkRecord-v${VERSION_NAME}.apk"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Milk Record ${{ steps.version.outputs.tag }}
+          body: ${{ github.event.inputs.notes || 'Bug fixes and improvements.' }}
+          files: MilkRecord-v${{ steps.version.outputs.name }}.apk
+          generate_release_notes: true

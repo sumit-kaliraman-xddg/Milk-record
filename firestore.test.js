@@ -309,41 +309,17 @@ test("Owner can manage payments and user settings with strict validation", async
   );
 });
 
-test("app_config/release is read-only for authenticated users and denied to unauthenticated", async () => {
-  await testEnv.withSecurityRulesDisabled(async (ctx) => {
-    await ctx.firestore().collection("app_config").doc("release").set({
-      latestVersionCode: 2,
-      latestVersionName: "1.1",
-      downloadUrl: "https://example.com/milk-record-v1.1.apk",
-      releaseNotes: "Added morning & evening avg rates",
-      forceUpdate: false,
-    });
-  });
-
+test("app_config/release is denied after migrating update checks to GitHub Releases", async () => {
   const unauthDb = testEnv.unauthenticatedContext().firestore();
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
 
-  // Unauthenticated denied
   await assertFails(unauthDb.collection("app_config").doc("release").get());
-  await assertFails(unauthDb.collection("app_config").get());
-
-  // Authenticated can get release doc only
-  await assertSucceeds(aliceDb.collection("app_config").doc("release").get());
-  await assertFails(aliceDb.collection("app_config").doc("other").get());
-  await assertFails(aliceDb.collection("app_config").get());
-
-  // Client writes/deletes denied
+  await assertFails(aliceDb.collection("app_config").doc("release").get());
   await assertFails(
     aliceDb.collection("app_config").doc("release").set({
-      latestVersionCode: 99,
-      latestVersionName: "9.9",
-      downloadUrl: "https://evil.example/app.apk",
+      latestVersionCode: 2,
+      latestVersionName: "1.1",
+      downloadUrl: "https://example.com/app.apk",
     })
   );
-  await assertFails(
-    aliceDb.collection("app_config").doc("release").update({
-      downloadUrl: "https://evil.example/app.apk",
-    })
-  );
-  await assertFails(aliceDb.collection("app_config").doc("release").delete());
 });

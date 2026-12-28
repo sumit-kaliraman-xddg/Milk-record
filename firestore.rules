@@ -86,10 +86,5 @@ service cloud.firestore {
                        request.resource.data.createdAt == resource.data.createdAt &&
                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dateKey', 'amount', 'mode', 'note', 'updatedAt']);
     }
-
-    match /app_config/{configId} {
-      allow get: if request.auth != null && configId == 'release';
-      allow list, create, update, delete: if false;
-    }
   }
 }

@@ -9,6 +9,7 @@ import com.example.data.CalendarDate
 import com.example.data.DEFAULT_RATE_MULTIPLIER
 import com.example.data.DateRateOverride
 import com.example.data.FatEntry
+import com.example.data.GitHubUpdateChecker
 import com.example.data.MilkRecord
 import com.example.data.MilkRepository
 import com.example.data.MonthSummary
@@ -156,44 +157,22 @@ class MilkRecordViewModel(
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarEvents: SharedFlow<String> = _snackbarEvents.asSharedFlow()
 
-    private val _manualReleaseOverride = MutableStateFlow<AppReleaseInfo?>(null)
+    private val _latestRelease = MutableStateFlow<AppReleaseInfo?>(null)
     private val _dismissedUpdateVersion = MutableStateFlow<Long?>(null)
     private val _isCheckingUpdate = MutableStateFlow(false)
     val isCheckingUpdate: StateFlow<Boolean> = _isCheckingUpdate.asStateFlow()
 
-    private val releaseFlow: StateFlow<AppReleaseInfo?> =
-        repository.observeLatestRelease(currentUserId)
-            .catch { error ->
-                val firestoreError = generateSequence(error) { it.cause }
-                    .filterIsInstance<FirebaseFirestoreException>()
-                    .firstOrNull()
-                if (firestoreError == null && error is CancellationException) throw error
-                Log.w(TAG, "Update check listener skipped", firestoreError ?: error)
-                emit(null)
+    val availableUpdate: StateFlow<AppReleaseInfo?> = _latestRelease
+        .map { release ->
+            release?.takeIf {
+                it.isNewerThan(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong())
             }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-                initialValue = null,
-            )
-
-    val availableUpdate: StateFlow<AppReleaseInfo?> = combine(
-        releaseFlow,
-        _manualReleaseOverride,
-    ) { live, manual ->
-        val candidate = when {
-            live == null -> manual
-            manual == null -> live
-            live.latestVersionCode >= manual.latestVersionCode -> live
-            else -> manual
         }
-        val currentCode = BuildConfig.VERSION_CODE.toLong()
-        candidate?.takeIf { it.isNewerThan(currentCode) }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-        initialValue = null,
-    )
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+            initialValue = null,
+        )
 
     val showUpdateDialog: StateFlow<Boolean> = combine(
         availableUpdate,
@@ -354,6 +333,8 @@ class MilkRecordViewModel(
                 }
             }
         }
+        // Silently check GitHub Releases for a newer APK on startup.
+        checkForUpdatesInternal(manual = false)
     }
 
     private fun entriesMatch(rows: List<FatInputRow>, entries: List<FatEntry>): Boolean {
@@ -867,26 +848,34 @@ class MilkRecordViewModel(
     }
 
     fun checkForUpdatesManually() {
+        checkForUpdatesInternal(manual = true)
+    }
+
+    private fun checkForUpdatesInternal(manual: Boolean) {
         if (_isCheckingUpdate.value) return
         viewModelScope.launch {
             _isCheckingUpdate.value = true
-            val result = repository.fetchLatestRelease()
+            val result = GitHubUpdateChecker.fetchLatestRelease()
             _isCheckingUpdate.value = false
             result.fold(
                 onSuccess = { info ->
-                    val currentCode = BuildConfig.VERSION_CODE.toLong()
-                    if (info != null && info.isNewerThan(currentCode)) {
-                        _manualReleaseOverride.value = info
-                        _dismissedUpdateVersion.value = null
-                    } else if (info == null) {
-                        _snackbarEvents.tryEmit("You're on the latest version (v${BuildConfig.VERSION_NAME})")
+                    if (info != null && info.isNewerThan(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong())) {
+                        _latestRelease.value = info
+                        if (manual) {
+                            _dismissedUpdateVersion.value = null
+                        }
                     } else {
-                        _manualReleaseOverride.value = null
-                        _snackbarEvents.tryEmit("You're up to date (v${BuildConfig.VERSION_NAME})")
+                        _latestRelease.value = null
+                        if (manual) {
+                            _snackbarEvents.tryEmit("You're up to date (v${BuildConfig.VERSION_NAME})")
+                        }
                     }
                 },
-                onFailure = {
-                    _snackbarEvents.tryEmit("Couldn't check for updates right now")
+                onFailure = { err ->
+                    Log.w(TAG, "GitHub update check failed", err)
+                    if (manual) {
+                        _snackbarEvents.tryEmit("Couldn't check for updates right now")
+                    }
                 }
             )
         }

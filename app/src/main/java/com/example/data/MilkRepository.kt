@@ -105,45 +105,6 @@ class MilkRepository(
         )
     }
 
-    fun observeLatestRelease(userId: String): Flow<AppReleaseInfo?> = flow {
-        val path = "app_config/release"
-        emitAll(
-            db.collection("app_config")
-                .document("release")
-                .snapshots()
-                .map { snapshot ->
-                    if (snapshot.exists()) {
-                        snapshot.toObject(AppReleaseInfo::class.java)
-                    } else {
-                        null
-                    }
-                }
-                .catch { error ->
-                    logListenerErrorIfActive(error, OperationType.GET, path, userId)
-                    throw error
-                }
-        )
-    }
-
-    suspend fun fetchLatestRelease(): Result<AppReleaseInfo?> {
-        val docPath = "app_config/release"
-        return try {
-            requireUserId()
-            val snapshot = db.collection("app_config").document("release").get().await()
-            val info = if (snapshot.exists()) {
-                snapshot.toObject(AppReleaseInfo::class.java)
-            } else {
-                null
-            }
-            Result.success(info)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            handleFirestoreError(e, OperationType.GET, docPath)
-            Result.failure(e)
-        }
-    }
-
     suspend fun saveMilkRecord(
         userId: String,
         date: CalendarDate,
