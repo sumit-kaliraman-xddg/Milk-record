@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId}/config/{configId} {
+      function isValidUserSettings(d) {
+        return d.keys().hasOnly(['rateMultiplier', 'dairyName', 'themeMode', 'rateOverrides', 'createdAt', 'updatedAt']) &&
+               d.rateMultiplier is number && d.rateMultiplier > 0 && d.rateMultiplier <= 100 &&
+               d.themeMode in ['DARK', 'LIGHT', 'SYSTEM'] &&
+               (!('dairyName' in d) || (d.dairyName is string && d.dairyName.size() <= 80)) &&
+               (!('rateOverrides' in d) || (d.rateOverrides is list && d.rateOverrides.size() <= 50)) &&
+               d.createdAt is timestamp && d.createdAt <= request.time &&
+               d.updatedAt is timestamp && d.updatedAt <= request.time;
+      }
+
+      allow list: if request.auth != null && request.auth.uid == userId;
+      allow get, delete: if request.auth != null && request.auth.uid == userId && configId == 'preferences';
+      allow create: if request.auth != null && request.auth.uid == userId &&
+                       configId == 'preferences' &&
+                       isValidUserSettings(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == userId &&
+                       configId == 'preferences' &&
+                       isValidUserSettings(request.resource.data) &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rateMultiplier', 'dairyName', 'themeMode', 'rateOverrides', 'updatedAt']);
+    }
+
+    match /users/{userId}/milk_records/{recordId} {
+      function isValidMilkRecord(d) {
+        return d.keys().hasOnly([
+                 'dateKey', 'yearMonth', 'rateMultiplier',
+                 'morningEntries', 'eveningEntries',
+                 'morningLitres', 'eveningLitres', 'totalLitres',
+                 'morningAmount', 'eveningAmount', 'totalAmount',
+                 'createdAt', 'updatedAt'
+               ]) &&
+               d.dateKey is string && d.dateKey.size() == 10 &&
+               d.yearMonth is string && d.yearMonth.size() == 7 &&
+               d.rateMultiplier is number && d.rateMultiplier > 0 && d.rateMultiplier <= 100 &&
+               d.morningEntries is list && d.morningEntries.size() <= 20 &&
+               d.eveningEntries is list && d.eveningEntries.size() <= 20 &&
+               d.morningLitres is number && d.eveningLitres is number &&
+               d.totalLitres is number && d.totalLitres >= 0 && d.totalLitres <= 20000 &&
+               d.morningAmount is number && d.eveningAmount is number &&
+               d.totalAmount is number && d.totalAmount >= 0 && d.totalAmount <= 20000000 &&
+               d.createdAt is timestamp && d.createdAt <= request.time &&
+               d.updatedAt is timestamp && d.updatedAt <= request.time;
+      }
+
+      allow list: if request.auth != null && request.auth.uid == userId;
+      allow get, delete: if request.auth != null && request.auth.uid == userId && recordId.size() == 10;
+      allow create: if request.auth != null && request.auth.uid == userId &&
+                       recordId.size() == 10 &&
+                       request.resource.data.dateKey == recordId &&
+                       isValidMilkRecord(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == userId &&
+                       recordId.size() == 10 &&
+                       isValidMilkRecord(request.resource.data) &&
+                       request.resource.data.dateKey == resource.data.dateKey &&
+                       request.resource.data.yearMonth == resource.data.yearMonth &&
+                       request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    match /users/{userId}/payments/{paymentId} {
+      function isValidPaymentRecord(d) {
+        return d.keys().hasOnly(['dateKey', 'amount', 'mode', 'note', 'createdAt', 'updatedAt']) &&
+               d.dateKey is string && d.dateKey.size() == 10 &&
+               d.amount is number && d.amount > 0 && d.amount <= 10000000 &&
+               d.mode in ['Cash', 'UPI', 'Bank Transfer', 'Cheque'] &&
+               (!('note' in d) || (d.note is string && d.note.size() <= 160)) &&
+               d.createdAt is timestamp && d.createdAt <= request.time &&
+               d.updatedAt is timestamp && d.updatedAt <= request.time;
+      }
+
+      allow list: if request.auth != null && request.auth.uid == userId;
+      allow get, delete: if request.auth != null && request.auth.uid == userId && paymentId.size() <= 128;
+      allow create: if request.auth != null && request.auth.uid == userId &&
+                       paymentId.size() <= 128 &&
+                       isValidPaymentRecord(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == userId &&
+                       paymentId.size() <= 128 &&
+                       isValidPaymentRecord(request.resource.data) &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dateKey', 'amount', 'mode', 'note', 'updatedAt']);
+    }
+
+    match /app_config/{configId} {
+      allow get: if request.auth != null && configId == 'release';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

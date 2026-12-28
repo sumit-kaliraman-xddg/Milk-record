@@ -1,0 +1,6 @@
+{
+  "name": "Milk Record",
+  "description": "Daily dairy milk collection ledger with fat-based pricing, monthly summaries, payment tracking, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

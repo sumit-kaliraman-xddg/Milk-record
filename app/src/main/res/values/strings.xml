@@ -1,0 +1,154 @@
+<resources>
+    <string name="app_name">Milk Record</string>
+    <string name="sync_on">Sync on</string>
+    <string name="sync_syncing">Syncing…</string>
+    <string name="settings_cd">Open settings</string>
+    <string name="prev_day_cd">Previous day</string>
+    <string name="next_day_cd">Next day</string>
+    <string name="prev_month_cd">Previous month</string>
+    <string name="next_month_cd">Next month</string>
+    <string name="pick_date_cd">Pick date</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_summary">Summary</string>
+    <string name="nav_payments">Payments</string>
+
+    <!-- Today Tab -->
+    <string name="morning_label">MORNING</string>
+    <string name="evening_label">EVENING</string>
+    <string name="litre_label">LITRE</string>
+    <string name="fat_label">FAT</string>
+    <string name="price_label">PRICE</string>
+    <string name="per_litre_suffix">/L</string>
+    <string name="fat_rate_per_litre_fmt">Rate: %1$s/L</string>
+    <string name="add_another_fat">Add another fat</string>
+    <string name="remove_entry_cd">Remove fat row</string>
+    <string name="recent_days_header">RECENT DAYS</string>
+    <string name="no_recent_days">No milk entries recorded yet. Log your first shift above.</string>
+    <string name="save_action">Save</string>
+    <string name="saved_message">Milk record saved</string>
+    <string name="auto_save_on">Auto-save on</string>
+    <string name="auto_saved_status">Auto-saved</string>
+    <string name="auto_saving_status">Saving…</string>
+    <string name="auto_save_pending_status">Saving soon…</string>
+    <string name="rate_formula_fmt">Rate × %1$s</string>
+    <string name="litres_unit_fmt">%1$s litres</string>
+    <string name="litres_short_fmt">%1$s L</string>
+    <string name="jump_to_today">Today</string>
+    <string name="clear_day_action">Clear day</string>
+
+    <!-- Summary Tab -->
+    <string name="earnings_this_month">Earnings this month</string>
+    <string name="total_litres">Total litres</string>
+    <string name="avg_rate_per_litre">Avg rate / litre</string>
+    <string name="morning_litres">Morning litres</string>
+    <string name="evening_litres">Evening litres</string>
+    <string name="days_with_milk">Days with milk</string>
+    <string name="avg_litres_per_day">Avg litres / day</string>
+    <string name="avg_litres_per_day_fmt">Avg %1$s L / day</string>
+    <string name="avg_rate_breakdown_title">AVG RATE / LITRE</string>
+    <string name="avg_rate_morning">Morning</string>
+    <string name="avg_rate_evening">Evening</string>
+    <string name="avg_rate_total">Total</string>
+    <string name="day_by_day_header">DAY BY DAY</string>
+    <string name="no_month_records">No milk records logged for this month yet.</string>
+    <string name="share_summary_cd">Share monthly summary</string>
+    <string name="shift_split_title">Morning vs Evening Split</string>
+
+    <!-- Payments Tab -->
+    <string name="balance_due_title">Balance due (with dairy)</string>
+    <string name="advance_credit_title">Advance balance (overpaid)</string>
+    <string name="total_earned">Total earned</string>
+    <string name="total_received">Total received</string>
+    <string name="payment_received_header">PAYMENT RECEIVED</string>
+    <string name="date_label">DATE</string>
+    <string name="amount_label">AMOUNT (₹)</string>
+    <string name="mode_label">MODE</string>
+    <string name="note_label">NOTE (OPTIONAL)</string>
+    <string name="note_placeholder">e.g. Monthly settlement</string>
+    <string name="add_payment_action">Add Payment</string>
+    <string name="payment_added_message">Payment added</string>
+    <string name="payment_deleted_message">Payment removed</string>
+    <string name="no_payments_yet">No payments added yet.</string>
+    <string name="payment_history_header">PAYMENT HISTORY</string>
+    <string name="delete_payment_cd">Delete payment</string>
+
+    <!-- Settings & Auth -->
+    <string name="settings_title">Settings</string>
+    <string name="rate_multiplier_title">Fat Rate Multiplier</string>
+    <string name="rate_multiplier_desc">Formula: Litre × Fat × Rate Multiplier</string>
+    <string name="dairy_name_title">Dairy Name</string>
+    <string name="dairy_name_placeholder">e.g. Village Dairy Cooperative</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="cloud_account_title">Cloud Sync Account</string>
+    <string name="sign_out_action">Sign out</string>
+    <string name="save_settings_action">Save Settings</string>
+    <string name="settings_saved_message">Settings updated</string>
+    <string name="close_cd">Close</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_headline">Milk Record</string>
+    <string name="auth_subtitle">Track daily morning &amp; evening milk fat, instant earnings, and dairy payments — backed up securely in the cloud.</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="auth_feature_1">Fat-based auto calculation (Litre × Fat × Rate)</string>
+    <string name="auth_feature_2">Monthly breakdown &amp; average rate analytics</string>
+    <string name="auth_feature_3">Real-time dairy balance &amp; payment ledger</string>
+
+    <!-- Date-Specific Fat Rates -->
+    <string name="custom_date_rates_title">Date-Specific Fat Rates</string>
+    <string name="custom_date_rates_desc">Set a custom fat rate (e.g. 0.9) for specific dates while keeping the default rate for all other days.</string>
+    <string name="from_date_label">FROM DATE</string>
+    <string name="to_date_label">TO DATE</string>
+    <string name="custom_rate_label">RATE</string>
+    <string name="add_rate_rule_action">Add Date Rate</string>
+    <string name="no_custom_rates">No date-specific rates added. All days use the default rate.</string>
+    <string name="remove_rate_rule_cd">Remove custom date rate</string>
+    <string name="custom_rate_badge_fmt">Rate × %1$s (Custom)</string>
+
+    <!-- Export PDF / Image / CSV -->
+    <string name="export_data_title">Export Report</string>
+    <string name="export_data_desc">Full daily details with kg/L, fat, rate, shift breakdown, daily totals, and payments.</string>
+    <string name="export_pdf_title">Export as PDF</string>
+    <string name="export_pdf_subtitle">Detailed A4 bill with daily kg/L, fat, rate/L &amp; totals</string>
+    <string name="export_image_title">Export as Image (PNG)</string>
+    <string name="export_image_subtitle">Detailed statement picture for WhatsApp</string>
+    <string name="export_csv_title">Export as CSV (Excel)</string>
+    <string name="export_csv_subtitle">Spreadsheet with every entry, fat, rate &amp; payment</string>
+    <string name="export_text_title">Share as Text</string>
+    <string name="export_text_subtitle">Detailed daily breakdown message</string>
+    <string name="export_scope_month">Selected Month</string>
+    <string name="export_scope_all">All Records</string>
+    <string name="export_action_cd">Export report</string>
+
+    <!-- App Info -->
+    <string name="app_info_title">App Info &amp; Help</string>
+    <string name="app_info_subtitle">Multi-device sync, privacy &amp; support</string>
+    <string name="info_sync_heading">Use on Multiple Phones</string>
+    <string name="info_sync_body">To use this app on multiple phones with the same synced data, simply sign in with the same Google (Gmail) account on all devices. Your milk entries, monthly summaries, payments, and rate settings sync automatically in real time.</string>
+    <string name="info_privacy_heading">No Device Permissions Required</string>
+    <string name="info_privacy_body">No special device permissions (such as camera, contacts, location, or storage) are required to run this app. Your records remain private and securely tied to your Google account.</string>
+    <string name="info_support_heading">Custom Features &amp; Support</string>
+    <string name="info_support_body">If you would like any changes, new features, or updates to the UI or icons, please message 8307526551.</string>
+    <string name="info_message_action">Message 8307526551</string>
+    <string name="info_got_it">Got it</string>
+
+    <!-- In-App Update Checker -->
+    <string name="update_available_title">Update Available</string>
+    <string name="update_version_transition_fmt">v%1$s → v%2$s</string>
+    <string name="update_default_notes">A new version of Milk Record is ready to download. Your saved data will stay safe when you install it.</string>
+    <string name="update_download_action">Download Update</string>
+    <string name="update_later_action">Later</string>
+    <string name="update_banner_fmt">New version v%1$s available</string>
+    <string name="update_banner_action">Update</string>
+    <string name="settings_updates_title">App Version &amp; Updates</string>
+    <string name="settings_version_current_fmt">Version %1$s · Tap to check for updates</string>
+    <string name="settings_version_checking_fmt">Version %1$s · Checking…</string>
+    <string name="settings_version_update_fmt">Version %1$s · Update v%2$s ready</string>
+    <string name="update_open_error">Could not open update link</string>
+
+    <!-- Footer -->
+    <string name="footer_credit">Made by Sumit</string>
+    <string name="retry_action">Retry</string>
+</resources>
